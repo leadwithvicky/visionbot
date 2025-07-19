@@ -2,27 +2,105 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, useGLTF } from "@react-three/drei";
+import { OrbitControls, useGLTF, useAnimations } from "@react-three/drei";
 import * as THREE from "three";
 import ChatBox from "./ChatBox";
 
 function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
   const groupRef = useRef<THREE.Group>(null);
-  const { scene } = useGLTF("/vision-bot.glb") as { scene: THREE.Group };
+  const { scene, animations } = useGLTF("/viva.glb") as { scene: THREE.Group; animations: THREE.AnimationClip[] };
+  const { mixer } = useAnimations(animations, groupRef);
   const armRef = useRef<THREE.Bone | null>(null);
   const waving = useRef(false);
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const [currentAnimationIndex, setCurrentAnimationIndex] = useState(0);
 
-  // 👁️ Mouse Tracking
+  // 🎬 Sequential Animation System
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      const x = (e.clientX / window.innerWidth - 0.5) * 2;
-      const y = (e.clientY / window.innerHeight - 0.5) * 2;
-      setMouse({ x, y });
-    };
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
+    console.log("🎬 GLB Animations found:", animations.length);
+    animations.forEach((anim, i) => {
+      console.log(`  ${i + 1}. ${anim.name} (${anim.duration}s)`);
+    });
+
+    if (mixer && animations.length > 0) {
+      console.log("🎬 Starting sequential animations...");
+      
+      // Function to play current animation
+      const playCurrentAnimation = (index: number) => {
+        // Stop all animations first
+        animations.forEach((clip) => {
+          const action = mixer.clipAction(clip);
+          action.stop();
+        });
+
+        // Play the current animation
+        const currentClip = animations[index];
+        const action = mixer.clipAction(currentClip);
+        
+        action.reset();
+        action.setLoop(THREE.LoopOnce, 1); // Play once
+        action.timeScale = 0.3; // Slower speed to make animations more visible
+        action.setEffectiveTimeScale(0.3);
+        action.setEffectiveWeight(1.0);
+        action.clampWhenFinished = true;
+        action.play();
+        
+        console.log(`🎬 Playing animation ${index + 1}/${animations.length}: ${currentClip.name}`);
+        
+        // Move to next animation immediately when current one finishes
+        const animationDuration = currentClip.duration * 1000; // Use original duration in milliseconds
+        setTimeout(() => {
+          const nextIndex = (index + 1) % animations.length;
+          setCurrentAnimationIndex(nextIndex);
+        }, animationDuration);
+      };
+
+      // Start the sequence
+      playCurrentAnimation(0);
+    }
+  }, [mixer, animations]);
+
+  // 🎬 Handle animation index changes
+  useEffect(() => {
+    if (mixer && animations.length > 0) {
+      const playCurrentAnimation = (index: number) => {
+        // Stop all animations first
+        animations.forEach((clip) => {
+          const action = mixer.clipAction(clip);
+          action.stop();
+        });
+
+        // Play the current animation
+        const currentClip = animations[index];
+        const action = mixer.clipAction(currentClip);
+        
+        action.reset();
+        action.setLoop(THREE.LoopOnce, 1); // Play once
+        action.timeScale = 0.3; // Slower speed to make animations more visible
+        action.setEffectiveTimeScale(0.3);
+        action.setEffectiveWeight(1.0);
+        action.clampWhenFinished = true;
+        action.play();
+        
+        console.log(`🎬 Playing animation ${index + 1}/${animations.length}: ${currentClip.name}`);
+        
+        // Move to next animation immediately when current one finishes
+        const animationDuration = currentClip.duration * 1000; // Use original duration in milliseconds
+        setTimeout(() => {
+          const nextIndex = (index + 1) % animations.length;
+          setCurrentAnimationIndex(nextIndex);
+        }, animationDuration);
+      };
+
+      playCurrentAnimation(currentAnimationIndex);
+    }
+  }, [currentAnimationIndex, mixer, animations]);
+
+  // 🎬 Update Animation Mixer
+  useFrame((state, delta) => {
+    if (mixer) {
+      mixer.update(delta);
+    }
+  });
 
   // 🦴 Find Arm Bone
   useEffect(() => {
@@ -33,14 +111,6 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
       console.warn("⚠️ Arm bone not found");
     }
   }, [scene]);
-
-  // 🎯 Follow Mouse
-  useFrame(() => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += (mouse.x * 0.5 - groupRef.current.rotation.y) * 0.05;
-      groupRef.current.rotation.x += (-mouse.y * 0.3 - groupRef.current.rotation.x) * 0.05;
-    }
-  });
 
   const handleClick = () => {
     // 👋 Wave
@@ -77,10 +147,10 @@ export default function VisionBot() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-row-reverse items-end gap-4">
+    <div className="fixed bottom-2 right-4 z-50 flex flex-row-reverse items-end gap-4 max-w-[calc(100vw-2rem)]">
       {/* 🤖 Bot */}
-      <div className="w-[200px] h-[200px]">
-        <Canvas camera={{ position: [0, 0, 3] }}>
+      <div className="w-[250px] h-[250px] sm:w-[300px] sm:h-[300px]">
+        <Canvas camera={{ position: [0, 0, 5] }}>
           <ambientLight intensity={1.5} />
           <directionalLight position={[5, 5, 5]} />
           <BotModel onToggleChat={toggleChat} />
@@ -90,7 +160,7 @@ export default function VisionBot() {
 
       {/* 💬 Chat */}
       {showChat && (
-        <div className="w-[320px] h-[400px] transition-all duration-300 transform scale-100 opacity-100">
+        <div className="w-[280px] h-[350px] sm:w-[320px] sm:h-[400px] transition-all duration-300 transform scale-100 opacity-100">
           <ChatBox onClose={() => setShowChat(false)} />
         </div>
       )}
