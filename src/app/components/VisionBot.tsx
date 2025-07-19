@@ -147,7 +147,7 @@ export default function VisionBot() {
   };
 
   return (
-    <div className="fixed bottom-2 right-4 z-50 flex flex-row-reverse items-end gap-4 max-w-[calc(100vw-2rem)]">
+    <div className="fixed bottom-0 right-4 z-50 flex flex-row-reverse gap-4 max-w-[calc(100vw-2rem)] -mb-4">
       {/* 🤖 Bot */}
       <div className="w-[250px] h-[250px] sm:w-[300px] sm:h-[300px]">
         <Canvas camera={{ position: [0, 0, 5] }}>
