@@ -13,6 +13,7 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
   const armRef = useRef<THREE.Bone | null>(null);
   const waving = useRef(false);
   const [currentAnimationIndex, setCurrentAnimationIndex] = useState(0);
+  const [isClicked, setIsClicked] = useState(false);
 
   // 🎬 Sequential Animation System
   useEffect(() => {
@@ -123,12 +124,20 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
       }, 1500);
     }
 
+    // 🎯 Click visual feedback
+    setIsClicked(true);
+    setTimeout(() => setIsClicked(false), 200);
+
     // 🎤 Toggle Chat
     onToggleChat();
   };
 
-  return (
-    <group ref={groupRef} onClick={handleClick} scale={1.2}>
+    return (
+    <group 
+      ref={groupRef} 
+      onClick={handleClick} 
+      scale={isClicked ? [0.95, 1.55, 0.86] : [0.99, 1.62, 0.9]}
+    >
       <primitive object={scene} />
     </group>
   );
@@ -136,37 +145,63 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
 
 export default function VisionBot() {
   const [showChat, setShowChat] = useState(false);
+  const [isThinking, setIsThinking] = useState(false);
 
   const toggleChat = () => {
-    // 🟢 Play sound only when opening
     if (!showChat) {
+      // 🟢 Play sound
       const audio = new Audio("/HI.mp3");
       audio.play().catch((e) => console.error("Audio error", e));
+      
+      // 🤔 Show thinking animation first
+      setIsThinking(true);
+      
+      // 📱 Open chat after thinking
+      setTimeout(() => {
+        setIsThinking(false);
+        setShowChat(true);
+      }, 2000);
+    } else {
+      setShowChat(false);
     }
-    setShowChat((prev) => !prev);
   };
 
   return (
-    <div className="fixed  bottom-12  p-2 right-4 z-50 flex flex-row-reverse items-end gap-0 max-w-[calc(100vw-2rem)] -mb-4">
+    <div className="fixed bottom-8 p-2 right-4 z-50 flex flex-row-reverse items-end gap-0 max-w-[calc(100vw-2rem)] -mb-4">
       {/* 🤖 Bot */}
       <div className="relative">
-        <div className="absolute -top-48 -left-64 w-[300px]  h-[100px] sm:w-[350px] sm:h-[350px]">
+        <div className="absolute  -top-48 -left-64 w-[300px] h-[100px] sm:w-[350px] sm:h-[350px]">
           <Canvas camera={{ position: [0, 0, 5] }}>
             <ambientLight intensity={1.5} />
             <directionalLight position={[5, 5, 5]} />
-            <BotModel onToggleChat={toggleChat} />
+
+              <BotModel onToggleChat={toggleChat} />
+
             <OrbitControls enableZoom={false} enableRotate={false} />
           </Canvas>
+
+          {/* 🤔 Thinking bubble */}
+          {isThinking && (
+            <div className="absolute -top-20 left-1/2 transform -translate-x-1/2 bg-white text-black px-4 py-2 rounded-full shadow-lg border-2 border-blue-300">
+              <div className="flex items-center space-x-2">
+                <div className="flex space-x-1">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                  <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+                </div>
+                <span className="text-xs font-medium">Thinking...</span>
+              </div>
+            </div>
+          )}
         </div>
+
         {/* 💬 Chat */}
         {showChat && (
-          <div className=" absolute  p-2 -top-98 right-36 w-[250px] min-h-[400px] sm:w-[320px] sm:h-[400px] transition-all duration-300 transform scale-100 opacity-100 pb-4 -ml-1">
+          <div className="absolute p-2 -top-98 right-36 w-[250px] min-h-[400px] sm:w-[320px] sm:h-[400px] transition-all duration-500 transform scale-100 opacity-100 pb-4 -ml-1 animate-in slide-in-from-right-2">
             <ChatBox onClose={() => setShowChat(false)} />
           </div>
         )}
       </div>
-
-
     </div>
   );
 }

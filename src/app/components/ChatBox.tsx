@@ -47,10 +47,18 @@ const PREDEFINED_QA = [
 
 export default function ChatOptions({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<string[]>([]);
+  const [isThinking, setIsThinking] = useState(false);
 
   // ✅ Replace previous message with new one
   const handleClick = (q: string, a: string) => {
-    setMessages([`🧑‍💻: ${q}`, `🤖: ${a}`]); // Only keep current question/answer
+    setIsThinking(true);
+    setMessages([`🧑‍💻: ${q}`]);
+    
+    // Simulate thinking time
+    setTimeout(() => {
+      setIsThinking(false);
+      setMessages([`🧑‍💻: ${q}`, `🤖: ${a}`]);
+    }, 1500);
   };
 
   return (
@@ -80,6 +88,18 @@ export default function ChatOptions({ onClose }: { onClose: () => void }) {
             {msg}
           </div>
         ))}
+        
+        {/* 🤔 Thinking animation */}
+        {isThinking && (
+          <div className="flex items-center space-x-2 text-yellow-300">
+            <div className="flex space-x-1">
+              <div className="w-3 h-3 bg-yellow-300 rounded-full animate-pulse"></div>
+              <div className="w-3 h-3 bg-yellow-300 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+              <div className="w-3 h-3 bg-yellow-300 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+            </div>
+            <span className="text-xs">Thinking...</span>
+          </div>
+        )}
       </div>
 
       {/* 🧠 Predefined buttons */}
