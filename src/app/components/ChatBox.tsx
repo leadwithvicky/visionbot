@@ -54,7 +54,7 @@ export default function ChatOptions({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="relative w-80 h-[420px] p-4 bg-black text-white rounded-xl shadow-lg flex flex-col z-50">
+    <div className="relative p-4 bg-black border text-white rounded-xl shadow-lg flex flex-col z-50">
       {/* ❌ Close button */}
       <button
         onClick={onClose}

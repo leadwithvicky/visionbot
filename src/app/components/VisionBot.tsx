@@ -23,7 +23,7 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
 
     if (mixer && animations.length > 0) {
       console.log("🎬 Starting sequential animations...");
-      
+
       // Function to play current animation
       const playCurrentAnimation = (index: number) => {
         // Stop all animations first
@@ -35,7 +35,7 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
         // Play the current animation
         const currentClip = animations[index];
         const action = mixer.clipAction(currentClip);
-        
+
         action.reset();
         action.setLoop(THREE.LoopOnce, 1); // Play once
         action.timeScale = 0.3; // Slower speed to make animations more visible
@@ -43,9 +43,9 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
         action.setEffectiveWeight(1.0);
         action.clampWhenFinished = true;
         action.play();
-        
+
         console.log(`🎬 Playing animation ${index + 1}/${animations.length}: ${currentClip.name}`);
-        
+
         // Move to next animation immediately when current one finishes
         const animationDuration = currentClip.duration * 1000; // Use original duration in milliseconds
         setTimeout(() => {
@@ -72,7 +72,7 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
         // Play the current animation
         const currentClip = animations[index];
         const action = mixer.clipAction(currentClip);
-        
+
         action.reset();
         action.setLoop(THREE.LoopOnce, 1); // Play once
         action.timeScale = 0.3; // Slower speed to make animations more visible
@@ -80,9 +80,9 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
         action.setEffectiveWeight(1.0);
         action.clampWhenFinished = true;
         action.play();
-        
+
         console.log(`🎬 Playing animation ${index + 1}/${animations.length}: ${currentClip.name}`);
-        
+
         // Move to next animation immediately when current one finishes
         const animationDuration = currentClip.duration * 1000; // Use original duration in milliseconds
         setTimeout(() => {
@@ -147,23 +147,26 @@ export default function VisionBot() {
   };
 
   return (
-    <div className="fixed bottom-0 right-4 z-50 flex flex-row-reverse gap-4 max-w-[calc(100vw-2rem)] -mb-4">
+    <div className="fixed  bottom-12  p-2 right-4 z-50 flex flex-row-reverse items-end gap-0 max-w-[calc(100vw-2rem)] -mb-4">
       {/* 🤖 Bot */}
-      <div className="w-[250px] h-[250px] sm:w-[300px] sm:h-[300px]">
-        <Canvas camera={{ position: [0, 0, 5] }}>
-          <ambientLight intensity={1.5} />
-          <directionalLight position={[5, 5, 5]} />
-          <BotModel onToggleChat={toggleChat} />
-          <OrbitControls enableZoom={false} enableRotate={false} />
-        </Canvas>
+      <div className="relative">
+        <div className="absolute -top-48 -left-64 w-[300px]  h-[100px] sm:w-[350px] sm:h-[350px]">
+          <Canvas camera={{ position: [0, 0, 5] }}>
+            <ambientLight intensity={1.5} />
+            <directionalLight position={[5, 5, 5]} />
+            <BotModel onToggleChat={toggleChat} />
+            <OrbitControls enableZoom={false} enableRotate={false} />
+          </Canvas>
+        </div>
+        {/* 💬 Chat */}
+        {showChat && (
+          <div className=" absolute  p-2 -top-98 right-36 w-[250px] min-h-[400px] sm:w-[320px] sm:h-[400px] transition-all duration-300 transform scale-100 opacity-100 pb-4 -ml-1">
+            <ChatBox onClose={() => setShowChat(false)} />
+          </div>
+        )}
       </div>
 
-      {/* 💬 Chat */}
-      {showChat && (
-        <div className="w-[280px] h-[350px] sm:w-[320px] sm:h-[400px] transition-all duration-300 transform scale-100 opacity-100">
-          <ChatBox onClose={() => setShowChat(false)} />
-        </div>
-      )}
+
     </div>
   );
 }
