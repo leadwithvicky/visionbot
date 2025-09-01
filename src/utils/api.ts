@@ -1,14 +1,14 @@
 // utils/api.ts
-export async function sendMessageToBot(text: string): Promise<string> {
+export async function sendMessageToBot(text: string, isFirst: boolean = false): Promise<string> {
   try {
-    const res = await fetch("http://127.0.0.1:8000/chat", {
+    const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, isFirst }),
     });
 
     const data = await res.json();
-    console.log("✅ Response from FastAPI:", data);
+    console.log("✅ Response from Next.js API:", data);
 
     if (!data.reply) throw new Error("No reply received");
     return data.reply;

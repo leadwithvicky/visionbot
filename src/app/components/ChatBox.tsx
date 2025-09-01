@@ -1,7 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { sendMessageToBot } from "../../utils/api";
 
+// Commented out hardcoded FAQs - now using AI search
+/*
 const PREDEFINED_QA = [
   {
     question: "What is VisionTech?",
@@ -17,11 +20,11 @@ const PREDEFINED_QA = [
   },
   {
     question: "What are the learning paths offered?",
-    answer: "We offer Web Dev, AI/ML, Data Science, and Cloud Computing paths, medical coding.",
+    answer: "We offer Web Dev (MERN), AI/ML, Data Science, and Cloud Computing paths, medical coding.",
   },
   {
-    question: "How to talk to a mentor?",
-    answer: "Click the 'Talk to Mentor' button in your dashboard to schedule a session.",
+    question: "Will I get help during the course?",
+    answer: " Yes, mentors and support are available to guide you throughout.",
   },
   {
     question: "Can I access the platform on mobile?",
@@ -29,40 +32,58 @@ const PREDEFINED_QA = [
   },
   {
     question: "What is the cost to join?",
-    answer: "We offer the best prices and premium content.",
+    answer: "We offer the best prices and premium content.CONTACT US FOR MORE DETAILS",
   },
   {
     question: "Is certification provided?",
     answer: "🎓 Yes! We provide verified certificates on course completion.",
   },
   {
-    question: "Where are you based?",
-    answer: "We're based in India, serving learners across the globe 🌍.",
+    question: "What do I need to start a course?",
+    answer: " Just a phone, tablet, or computer with internet access",
   },
   {
-    question: "How to report a bug or issue?",
-    answer: "Please use the 'Report Issue' button or email support@visiontech.world.",
+    question: "How to report a  issue?",
+    answer: "contact us on email support@visiontech.world or call us at +91 7207376333.",
   },
 ];
+*/
 
 export default function ChatOptions({ onClose }: { onClose: () => void }) {
   const [messages, setMessages] = useState<string[]>([]);
+  const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
+  const [isFirstMessage, setIsFirstMessage] = useState(true);
 
-  // ✅ Replace previous message with new one
-  const handleClick = (q: string, a: string) => {
+  const handleSend = async () => {
+    if (!input.trim()) return;
+
+    const userMessage = input.trim();
+    setInput("");
     setIsThinking(true);
-    setMessages([`🧑‍💻: ${q}`]);
-    
-    // Simulate thinking time
-    setTimeout(() => {
+    setMessages((msgs) => [...msgs, `🧑‍💻: ${userMessage}`]);
+
+    try {
+      const reply = await sendMessageToBot(userMessage, isFirstMessage);
+      setMessages((msgs) => [...msgs, `🤖: ${reply}`]);
+      setIsFirstMessage(false); // After first message, set to false
+    } catch (error) {
+      console.error("Error sending message:", error);
+      setMessages((msgs) => [...msgs, `🤖: Sorry, I encountered an error. Please try again.`]);
+    } finally {
       setIsThinking(false);
-      setMessages([`🧑‍💻: ${q}`, `🤖: ${a}`]);
-    }, 1500);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
   };
 
   return (
-    <div className="relative p-4 bg-black border text-white rounded-xl shadow-lg flex flex-col z-50">
+    <div className="relative p-4 bg-black border text-white rounded-xl shadow-lg flex flex-col z-50 w-[420px] min-w-[320px] max-w-full">
       {/* ❌ Close button */}
       <button
         onClick={onClose}
@@ -72,10 +93,10 @@ export default function ChatOptions({ onClose }: { onClose: () => void }) {
       </button>
 
       {/* 💬 Chat messages */}
-      <div className="flex-1 overflow-y-auto text-sm space-y-2 pr-1">
+      <div className="flex-1 overflow-y-auto scrollbar-hide text-sm space-y-2 pr-1 max-h-64">
         {messages.length === 0 && (
           <p className="text-gray-400 text-xs">
-            Click a question and get the answer?⬇️
+            Ask me anything! 🤖
           </p>
         )}
         {messages.map((msg, i) => (
@@ -88,7 +109,7 @@ export default function ChatOptions({ onClose }: { onClose: () => void }) {
             {msg}
           </div>
         ))}
-        
+
         {/* 🤔 Thinking animation */}
         {isThinking && (
           <div className="flex items-center space-x-2 text-yellow-300">
@@ -102,22 +123,29 @@ export default function ChatOptions({ onClose }: { onClose: () => void }) {
         )}
       </div>
 
-      {/* 🧠 Predefined buttons */}
-      <div className="grid grid-cols-2 gap-2 mt-3">
-        {PREDEFINED_QA.map(({ question, answer }, i) => (
-          <button
-            key={i}
-            onClick={() => handleClick(question, answer)}
-            className="bg-white text-black px-2 py-1 text-xs rounded hover:bg-gray-200 transition"
-          >
-            {question}
-          </button>
-        ))}
+      {/* 🔍 Search input */}
+      <div className="mt-3 flex gap-2">
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyPress={handleKeyPress}
+          placeholder="Ask me anything..."
+          className="flex-1 px-3 py-2 text-sm bg-gray-800 text-white rounded-lg border border-gray-600 focus:outline-none focus:border-blue-500"
+          disabled={isThinking}
+        />
+        <button
+          onClick={handleSend}
+          disabled={!input.trim() || isThinking}
+          className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed transition"
+        >
+          Send
+        </button>
       </div>
 
       {/* 📞 Footer */}
       <div className="mt-3 text-xs text-center text-yellow-300 font-medium">
-        📞 For more help, call us at <b>+91 98765 43210</b>
+        📞 For more help, call us at <b>+91 7207376333</b>
       </div>
     </div>
   );

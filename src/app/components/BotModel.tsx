@@ -10,7 +10,6 @@ export default function BotModel() {
 
   const direction = useRef(1);
   const speed = useRef(0.003 + Math.random() * 0.002);
-  
 
   useEffect(() => {
     if (botRef.current) {
@@ -39,6 +38,5 @@ export default function BotModel() {
     }
   });
 
-  return <primitive ref={botRef} object={scene} scale={1.3} />;
+  return <primitive ref={botRef} object={scene} scale={[1.9, 1.3, 1.4]} />;
 }
-

@@ -136,7 +136,7 @@ function BotModel({ onToggleChat }: { onToggleChat: () => void }) {
     <group 
       ref={groupRef} 
       onClick={handleClick} 
-      scale={isClicked ? [0.95, 1.55, 0.86] : [0.99, 1.62, 0.9]}
+      scale={isClicked ? [1.3, 1.55, 0.86] : [1.35, 1.62, 0.9]}
     >
       <primitive object={scene} />
     </group>
@@ -171,7 +171,7 @@ export default function VisionBot() {
       {/* 🤖 Bot */}
       <div className="relative">
         <div className="absolute  -top-48 -left-64 w-[300px] h-[100px] sm:w-[350px] sm:h-[350px]">
-          <Canvas camera={{ position: [0, 0, 5] }}>
+          <Canvas camera={{ position: [1, 0, 5] }}>
             <ambientLight intensity={1.5} />
             <directionalLight position={[5, 5, 5]} />
 
@@ -189,7 +189,7 @@ export default function VisionBot() {
                   <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
                   <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
                 </div>
-                <span className="text-xs font-medium">Thinking...</span>
+                <span className="text-xs font-medium"></span>
               </div>
             </div>
           )}
