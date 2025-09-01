@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { sendMessageToBot } from "../../utils/api";
 
 // Commented out hardcoded FAQs - now using AI search
@@ -54,6 +54,13 @@ export default function ChatOptions({ onClose }: { onClose: () => void }) {
   const [input, setInput] = useState("");
   const [isThinking, setIsThinking] = useState(false);
   const [isFirstMessage, setIsFirstMessage] = useState(true);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+    }
+  }, [messages, isThinking]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
@@ -83,8 +90,8 @@ export default function ChatOptions({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="relative p-4 bg-black border text-white rounded-xl shadow-lg flex flex-col z-50 w-[420px] min-w-[320px] max-w-full">
-      {/* ❌ Close button */}
+    <div className="relative p-4 bg-black border text-white rounded-xl shadow-lg flex flex-col z-50 w-[420px] min-w-[320px] max-w-full sm:w-full sm:max-w-sm sm:min-w-0">
+      {/* ❌ Close button */} 
       <button
         onClick={onClose}
         className="absolute top-2 right-4 text-white text-xl font-bold hover:text-red-500"
@@ -93,7 +100,7 @@ export default function ChatOptions({ onClose }: { onClose: () => void }) {
       </button>
 
       {/* 💬 Chat messages */}
-      <div className="flex-1 overflow-y-auto scrollbar-hide text-sm space-y-2 pr-1 max-h-64">
+      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto scrollbar-hide text-sm space-y-2 pr-1 max-h-64">
         {messages.length === 0 && (
           <p className="text-gray-400 text-xs">
             Ask me anything! 🤖
